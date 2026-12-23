@@ -5,7 +5,7 @@ module apb_requester(
 	// APB REQUESTER
 	output logic [31:0] PADDR,		// to completer
 	output logic [ 5:0] PSELx,		// to select completer
-	output logic				PENABLE,	// APB enable
+	output logic		PENABLE,	// APB enable
 	output logic        PWRITE,		// write enable
 	output logic [31:0]	PWDATA,		// from CPU
 	input  logic [ 5:0] PREADY,		// from completer
@@ -110,7 +110,7 @@ logic [2:0] mux_sel;
 		);
 
 	mux_8x1 U_MUX_8x1(
-		.sel		(mux_sel),
+		.sel	(mux_sel),
 		// PRDATA
 		.in0    (PRDATA0),			// from completer
 		.in1    (PRDATA1),
@@ -122,14 +122,14 @@ logic [2:0] mux_sel;
 		.in7    (32'd0),
 		.mux_out(rdata),	// to CPU
 		// PREADY
-		.PREADY({2'b0,PREADY}),	// from completer
+		.PREADY({PENABLE, 1'b0, PREADY}),	// from completer
 		.READY (READY)		// to CPU
 	);
 endmodule
 
 
 module addr_dec (
-	input logic					enable,
+	input  logic		enable,
 	input  logic [31:0] PADDR,
 	output logic [ 5:0] PSELx,
 	output logic [ 2:0] mux_sel
@@ -138,36 +138,39 @@ module addr_dec (
 	always_comb begin
 		PSELx   = 6'b000000;
 		mux_sel = 3'b000;
+
 	if(enable) begin
 		case (PADDR[31:28])
 			4'b0001: begin
-				PSELx[0] = enable;
+				PSELx[0] = enable;				//RAM
 				mux_sel = 3'b000;
 			end
+
 			4'b0010: begin
 				case (PADDR[15:12])
 					4'b0000: begin
-						PSELx[1] = 1'b1;
+						PSELx[1] = 1'b1;		//GPO
 						mux_sel = 3'b001;
 					end
 					4'b0001: begin
-						PSELx[2] = 1'b1;
+						PSELx[2] = 1'b1;		//GPI
 						mux_sel = 3'b010;
 					end
 					4'b0010: begin
-						PSELx[3] = 1'b1;
+						PSELx[3] = 1'b1;		//GPIO
 						mux_sel = 3'b011;
 					end
 					4'b0011: begin
-						PSELx[4] = 1'b1;
+						PSELx[4] = 1'b1;		//UART
 						mux_sel = 3'b100;
 					end
 					4'b0100: begin
-						PSELx[5] = 1'b1;
+						PSELx[5] = 1'b1;		//FND
 						mux_sel = 3'b101;
 					end
 				endcase
 			end
+
 		endcase
 	end
 end

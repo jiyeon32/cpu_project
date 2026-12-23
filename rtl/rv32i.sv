@@ -1,11 +1,15 @@
 `timescale 1ns / 1ps
 
 module rv32i_top (
-    input clk,
-    input rst,
+    input       clk,
+    input       rst,
     input [7:0] GPI,
+    input       rx,        //from uart 
 
-    output [7:0] GPO
+    output [7:0] GPO,
+    output       tx,
+    output [7:0] fnd_font,
+    output [3:0] fnd_com
 );
   parameter RAM_DEPTH   = 256;
   parameter RAM_A_WIDTH = $clog2(RAM_DEPTH) - 1;
@@ -32,6 +36,9 @@ module rv32i_top (
   logic [31:0] PRDATA0;  // from APB data ram
   logic [31:0] PRDATA1;
   logic [31:0] PRDATA2;
+  logic [31:0] PRDATA3;
+  logic [31:0] PRDATA4;
+  logic [31:0] PRDATA5;
 
   // from / to CPU
   logic        wreq;  // write transfer
@@ -49,13 +56,13 @@ module rv32i_top (
       // APB REQUESTER
       .*,
       .PSELx(PSELx),  // to select completer chip select
-      .PREADY({3'b000, PREADY[2:0]}),  // from completer
+      .PREADY({PREADY[5:4], 1'b0, PREADY[2:0]}),  // from completer
       .PRDATA0(PRDATA0),
       .PRDATA1(PRDATA1),
       .PRDATA2(PRDATA2),
-      .PRDATA3(),
-      .PRDATA4(),
-      .PRDATA5()
+      .PRDATA3(PRDATA3),
+      .PRDATA4(PRDATA4),
+      .PRDATA5(PRDATA5)
   );
 
   apb_data_mem #(
