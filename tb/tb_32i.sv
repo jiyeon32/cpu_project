@@ -9,7 +9,7 @@ module tb_rv32i ();
 
   rv32i_top dut (
       .clk  (clk),
-      .rst_n(~rst_n),
+      .rst  (~rst_n),
       .GPI  (GPI),
       .GPO  (GPO)
   );
