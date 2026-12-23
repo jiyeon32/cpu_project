@@ -11,14 +11,15 @@ cpu_project/
 │   ├── rv32i_datapath.sv      # 레지스터 파일, ALU, 즉시값 확장, PC
 │   ├── rv32i_pkg.sv           # opcode, 명령어 타입, FSM 상태 정의
 │   ├── instruction_mem.sv     # 명령어 ROM
+│   ├── rv32i_instr.mem        # 명령어 ROM 초기화 파일(기계어)
 │   ├── apb_requester.sv       # APB Requester: 버스 FSM, 주소 디코더, MUX
 │   ├── apb_data_mem.sv        # APB 데이터 RAM
 │   ├── apb_gpi.sv             # APB GPI(8비트 입력)
 │   └── apb_gpo.sv             # APB GPO(8비트 출력)
+├── sw/                        # C 언어 검증 코드(추가 예정)
 ├── tb/
 │   └── tb_32i.sv              # Top 테스트벤치
 ├── Basys-3-Master.xdc         # Basys 3 보드 핀 제약 파일
-├── rv32i_instr.mem            # 명령어 ROM 초기화 파일(기계어)
 └── README.md
 ```
 
