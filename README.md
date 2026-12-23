@@ -1,5 +1,27 @@
 # cpu_project
 
+## 파일 구조
+
+```text
+cpu_project/
+├── rtl/
+│   ├── rv32i.sv               # Top 모듈(rv32i_top): CPU, ROM, APB 주변장치 연결
+│   ├── rv32i_cpu.sv           # CPU 코어: Control Unit + Datapath 연결
+│   ├── rv32i_control_unit.sv  # 멀티사이클 FSM 및 제어 신호 생성
+│   ├── rv32i_datapath.sv      # 레지스터 파일, ALU, 즉시값 확장, PC
+│   ├── rv32i_pkg.sv           # opcode, 명령어 타입, FSM 상태 정의
+│   ├── instruction_mem.sv     # 명령어 ROM
+│   ├── apb_requester.sv       # APB Requester: 버스 FSM, 주소 디코더, MUX
+│   ├── apb_data_mem.sv        # APB 데이터 RAM
+│   ├── apb_gpi.sv             # APB GPI(8비트 입력)
+│   └── apb_gpo.sv             # APB GPO(8비트 출력)
+├── tb/
+│   └── tb_32i.sv              # Top 테스트벤치
+├── Basys-3-Master.xdc         # Basys 3 보드 핀 제약 파일
+├── rv32i_instr.mem            # 명령어 ROM 초기화 파일(기계어)
+└── README.md
+```
+
 ## 역할 분담
 
 | 담당자 | 담당 기능 | 추가 담당 업무 |
