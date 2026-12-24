@@ -1,221 +1,172 @@
 `timescale 1ns / 1ps
 
-module rv32i_control_unit
-    import rv32i_pkg::*;
- (
+module rv32i_control_unit (
+    input logic READY,
+    output logic rReq,
     input  logic       clk,
-    input  logic       rst_n,
+    input  logic       rst,
     input  logic [6:0] opcode,
     input  logic [2:0] funct3,
     input  logic [6:0] funct7,
-		output logic			 pc_en,
-    output logic       rf_we,       // register file write enable
-    output logic       branch,      // B-type control to DataPath
-    output logic       jal,         // JAL (jump and link)
-    output logic       jalr,        // JALR (jump and link register)
-    output logic       alusrc,      // control to alu source2 mux
-    output logic [3:0] alu_control, // alu control
-    output logic [2:0] wbsrc,       // to wb mux at datapath
-    output logic [2:0] itype,       // data memory command for Stype, Ltype
-    //output logic       dwe        // data memory write enable
-		// APB BUS SIGNAL
-		input  logic			 READY,				// from APB requester
-		output logic			 wreq,				// to APB requester
-		output logic			 rreq					// to APB requester
+    output logic       rf_we,
+    output logic       branch,
+    output logic       jal,
+    output logic       jalr,
+    output logic       alusrc,
+    output logic [3:0] alu_control,
+    output logic [2:0] wbsrc,
+    output logic [2:0] itype,
+    output logic       dwe,
+    output logic       fetch_en,
+    output logic       decode_en,
+    output logic       execute_en,
+    output logic       mem_read_en,
+    output logic       pc_en
 );
 
-`ifdef SIGNAL_DEBUG
+    localparam logic [6:0] OP_RTYPE  = 7'b011_0011;
+    localparam logic [6:0] OP_STYPE  = 7'b010_0011;
+    localparam logic [6:0] OP_ILTYPE = 7'b000_0011;
+    localparam logic [6:0] OP_ITYPE  = 7'b001_0011;
+    localparam logic [6:0] OP_BTYPE  = 7'b110_0011;
+    localparam logic [6:0] OP_LUI    = 7'b011_0111;
+    localparam logic [6:0] OP_AUIPC  = 7'b001_0111;
+    localparam logic [6:0] OP_JAL    = 7'b110_1111;
+    localparam logic [6:0] OP_JALR   = 7'b110_0111;
+
+    localparam logic [3:0] ALU_ADD   = 4'b0_000;
+
+    localparam logic [2:0] WB_ALU    = 3'b000;
+    localparam logic [2:0] WB_MEM    = 3'b001;
+    localparam logic [2:0] WB_IMM    = 3'b010;
+    localparam logic [2:0] WB_PC_IMM = 3'b011;
+    localparam logic [2:0] WB_PC_4   = 3'b100;
+
+    typedef enum logic [2:0] {
+        FETCH, DECODE, EXECUTE, MEM, WB
+    } state_e;
+    state_e state;
+    logic writes_rd, writes_mem;
+
+    // Only memory operations enter MEM; only loads enter WB.
+    always_ff @(posedge clk or posedge rst) begin
+        if (rst) begin
+            state <= FETCH;
+        end else begin
+            case (state)
+                FETCH:   state <= DECODE;
+                DECODE:  state <= EXECUTE;
+                EXECUTE: state <= (opcode == OP_STYPE || opcode == OP_ILTYPE) ? MEM : FETCH;
+                MEM:     if (READY) state <= (opcode == OP_ILTYPE) ? WB : FETCH;
+                WB:      state <= FETCH;
+                default: state <= FETCH;
+            endcase
+        end
+    end
+
+    assign fetch_en    = !rst && state == FETCH;
+    assign decode_en   = !rst && state == DECODE;
+    assign execute_en  = !rst && state == EXECUTE;
+    assign rReq = !rst && state == MEM && opcode == OP_ILTYPE;
+    assign mem_read_en = rReq && READY;
+    assign pc_en       = !rst && state == FETCH;
+    assign rf_we       = !rst && writes_rd &&
+                         ((state == EXECUTE && opcode != OP_ILTYPE) || state == WB);
+    assign dwe         = !rst && state == MEM && writes_mem;
+
+`ifdef SIM_DEBUG
+    import rv32i_pkg::*;
+
     opcode_e opcode_dbg;
-    rtype_e rtype_dbg;
-    stype_e stype_dbg;
+    rtype_e  rtype_dbg;
+    stype_e  stype_dbg;
     iltype_e iltype_dbg;
-    btype_e btype_dbg;
-    assign opcode_dbg   = opcode_e' (opcode);
-    assign rtype_dbg    = rtype_e'  (alu_control);
-    assign stype_dbg    = stype_e'  (funct3);
-    assign iltype_dbg   = iltype_e' (funct3);
-    assign btype_dbg		= btype_e'  (funct3);
+    btype_e  btype_dbg;
+
+    assign opcode_dbg = opcode_e'(opcode);
+    assign rtype_dbg  = rtype_e'(alu_control);
+    assign stype_dbg  = stype_e'(funct3);
+    assign iltype_dbg = iltype_e'(funct3);
+    assign btype_dbg  = btype_e'(funct3);
 `endif
 
-		state_e n_state, c_state;
-
-		// FSM
-		always_ff @(posedge clk, negedge rst_n) begin
-				if(!rst_n) c_state <= FETCH;
-				else c_state <= n_state;
-		end
-
-		// next state
-		always_comb begin
-			n_state = c_state;
-			case(c_state)
-				FETCH		: n_state = DECODE;
-				DECODE	: n_state = EXCUTE;
-				EXCUTE	: begin
-
-					if (opcode == OP_STYPE || opcode == OP_ILTYPE) n_state = MEM;
-					else																					 n_state = FETCH;
-				end
-	
-				MEM: begin
-					// wait READY, from APB requester
-					if (READY) begin
-						if	(opcode == OP_ILTYPE) n_state = WB;
-						else n_state = FETCH;
-					end
-				end
-
-				WB: n_state = FETCH;
-			endcase
-		end
-
-		// output logic
     always_comb begin
-				pc_en				= 1'b0;
-        rf_we       = 1'b0;
+        writes_rd   = 1'b0;
         branch      = 1'b0;
-        jal					= 1'b0;
+        jal         = 1'b0;
         jalr        = 1'b0;
         alusrc      = 1'b0;
-        alu_control = 4'b0_000; // default : funct7[5], funct3 : ADD
-        wbsrc       = 3'b000;
+        alu_control = ALU_ADD;
+        wbsrc       = WB_ALU;
         itype       = 3'b000;
-        //dwe       = 1'b0;
-				wreq				= 1'b0;
-				rreq				= 1'b0;
+        writes_mem  = 1'b0;
 
-        case (c_state)
-            FETCH	: begin
-							pc_en				= 1'b1;
-            end
-
-            DECODE	: begin
-							pc_en =1'b0;
-            end
-
-            EXCUTE : begin
-							pc_en				= 1'b0;
-						//	dwe					= 1'b0;
-							case (opcode)
-								OP_RTYPE : begin // R-type
-                rf_we       = 1'b1;
-                branch      = 1'b0;
-								jal         = 1'b0;
-                jalr        = 1'b0;
-                alusrc      = 1'b0;
+        case (opcode)
+            OP_RTYPE: begin
+                writes_rd   = 1'b1;
                 alu_control = {funct7[5], funct3};
-                wbsrc       = 3'b000;
-                itype       = 3'b000;
             end
 
-            OP_STYPE : begin // S-type
-                rf_we       = 1'b0;
-                branch      = 1'b0;
-                jal					= 1'b0;
-                jalr				= 1'b0;
+            OP_STYPE: begin
                 alusrc      = 1'b1;
-                alu_control = ADD;
-                wbsrc       = 3'b000;
-                itype       = funct3;  // SB, SH, SW
+                itype       = funct3;
+                writes_mem  = 1'b1;
             end
-            OP_ILTYPE : begin // IL-type
-                rf_we       = 1'b0;
-                branch      = 1'b0;
-                jal         = 1'b0;
-                jalr        = 1'b0;
-                alusrc      = 1'b1;
-                alu_control = ADD;
-                wbsrc       = 3'b000;
-                itype       = funct3;  // LB, LBU, LH, LHU, LW
-            end
-            OP_ITYPE : begin // I-type
-                rf_we       = 1'b1;
-                branch      = 1'b0;
-                jal         = 1'b0;
-                jalr        = 1'b0;
-                alusrc      = 1'b1; // select imm ext
 
-                if (funct3 != 3'b101)
+            OP_ILTYPE: begin
+                writes_rd   = 1'b1;
+                alusrc      = 1'b1;
+                wbsrc       = WB_MEM;
+                itype       = funct3;
+            end
+
+            OP_ITYPE: begin
+                writes_rd   = 1'b1;
+                alusrc      = 1'b1;
+                itype       = funct3;
+
+                if (funct3 == 3'b101) begin
+                    alu_control = {funct7[5], funct3}; // SRLI, SRAI
+                end else begin
                     alu_control = {1'b0, funct3};
-                else
-                    alu_control = {funct7[5], funct3};  // SRA
-                wbsrc       = 3'b000;
-                itype       = funct3;  // i type
+                end
             end
 
-            OP_BTYPE : begin // B-type
-                rf_we       = 1'b0;
-                branch      = 1'b1; // b-type : true
-                jal         = 1'b0;
-                jalr        = 1'b0;
-                alusrc      = 1'b0;
+            OP_LUI: begin
+                writes_rd   = 1'b1;
+                wbsrc       = WB_IMM;
+            end
+
+            OP_AUIPC: begin
+                writes_rd   = 1'b1;
+                wbsrc       = WB_PC_IMM;
+            end
+
+            OP_BTYPE: begin
+                branch      = 1'b1;
                 alu_control = {1'b0, funct3};
-                wbsrc       = 3'b000;
-                itype       = 3'b000;
             end
 
-
-            OP_ULTYPE, OP_UATYPE : begin // U-type
-                rf_we       = 1'b1;
-                branch    	= 1'b0;
-                jal   			= 1'b0;
-                jalr 			 	= 1'b0;
-                alusrc      = 1'b0;
-                alu_control = ADD;
-
-                if(opcode == OP_ULTYPE)
-                        wbsrc     = 3'b010;
-                else
-                        wbsrc     = 3'b011;
-                itype       = 3'b000;
-            end
-
-
-            OP_JALTYPE, OP_JALRTYPE : begin // J-type
-                rf_we       = 1'b1;
-                branch      = 1'b0;
+            OP_JAL: begin
+                writes_rd   = 1'b1;
                 jal         = 1'b1;
-
-                if (opcode == OP_JALTYPE) jalr  = 1'b0;
-                else        jalr  = 1'b1;
-                alusrc      = 1'b0;
-                alu_control = ADD;
-                wbsrc       = 3'b100;
-                itype       = 3'b000;
-
+                wbsrc       = WB_PC_4;
             end
-							endcase
-            end	//execute end
-						MEM : begin
-							itype       = funct3;
-							pc_en        = 1'b0;
-        			rf_we        = 1'b0;
-        			branch       = 1'b0;
-        			jal          = 1'b0;
-        			jalr         = 1'b0;
-        			alusrc       = 1'b0;
-        			alu_control  = 4'b0_000;  // default : funct7[5],funct3 : ADD
-        			wbsrc        = 3'b000;
-	
-						if(!READY)begin
-              if (opcode == OP_STYPE)
-								wreq				= 1'b1;	// S-type
-								//dwe	= 1'b1;
-							else
-								rreq				= 1'b1;	// IL-type
-            	end
-						end
-           WB : begin
-								pc_en        = 1'b0;
-        				rf_we        = 1'b1;
-        				branch       = 1'b0;
-        				jal          = 1'b0;
-        				jalr         = 1'b0;
-        				alusrc       = 1'b0;
-        				alu_control  = 4'b0_000;  // default : funct7[5],funct3 : ADD
-        				wbsrc        = 3'b001;
-        				itype        = funct3;
+
+            OP_JALR: begin
+                if (funct3 == 3'b000) begin
+                    writes_rd   = 1'b1;
+                    jalr        = 1'b1;
+                    alusrc      = 1'b1;
+                    alu_control = ALU_ADD;
+                    wbsrc       = WB_PC_4;
+                end
+            end
+
+            default: begin
+                // Use the default control values.
             end
         endcase
     end
+
 endmodule
