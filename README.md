@@ -29,6 +29,6 @@ cpu_project/
 | :---: | --- | --- |
 | 지연 | FND | 전체 Top 블록 다이어그램 작성<br>관련 내용 조사·정리 지원 |
 | 제영 | UART TX | UVM 검증<br>촬영 및 편집<br>관련 내용 조사·정리 지원 |
-| 동민 | GPI·GPO | 관련 내용 조사·정리 |
+| 동민 | GPI·GPO | APB 기반 GPI·GPO RTL 설계 및 구현<br>DDR·ODR·IDR 레지스터 구성<br>CPU 및 APB Requester 연동<br>UVM 시나리오 및 스코어보드 검증<br>Basys3 XDC 설정 및 비트스트림 생성<br>시뮬레이션 파형 분석 |
 | 현서 | 멀티사이클 CPU + APB RAM<br>센서 제어(Sensor Control) | 보드 시연<br>기능 통합(각 RTL 모듈을 하나의 Top으로 연결)<br>C 언어 검증 코드 취합 및 통합 시뮬레이션<br>UVM 검증<br>관련 내용 조사·정리 지원 |
 | 공통 | 각자 담당 기능 | 시나리오 작성 및 테스트벤치·시뮬레이션<br>C 언어 검증 코드 작성<br>기능별 블록 다이어그램·FSM·ASM 작성(draw.io)<br>담당 파트 PPT 작성<br>트러블슈팅 논의 및 정리(문제·원인·해결 방법) |
