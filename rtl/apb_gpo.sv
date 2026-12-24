@@ -1,52 +1,41 @@
-module apb_gpo (
-    input  logic        PCLK,
-    input  logic        PRESETn,
-    input  logic [31:0] PADDR,
-    input  logic [31:0] PWDATA,
-    input  logic        PWRITE,
-    input  logic        PSEL,
-    input  logic        PENABLE,
-    output logic [ 7:0] GPO,
-    output logic        PREADY,
-    output logic [31:0] PRDATA
+`timescale 1ns/1ps
+module apb_gpo #(
+    parameter int WIDTH = 8,
+    parameter bit DRIVE_ZERO_WHEN_DISABLED = 0
+) (
+    input logic clk, rst_n, psel, enable, write_en,
+    input logic [11:0] offset,
+    input logic [31:0] wdata,
+    output logic ready,
+    output logic [31:0] rdata,
+    output wire [WIDTH-1:0] pins
 );
+    localparam logic [11:0] DDR_ADDR = 12'h000, DATA_ADDR = 12'h004;
+    logic [WIDTH-1:0] ddr, odr;
 
-    localparam logic [7:0] ADDR_DDR = 12'h000, ADDR_ODR = 12'h004;
-
-    logic [7:0] ddr;
-    logic [7:0] odr;
-    // reponse
-    assign PREADY = PSEL & PENABLE;
-
-    genvar i;
-    generate
-        for(i=0; i<8; i=i+1)
-            assign GPO[i] = (ddr[i]) ? odr[i] : 1'bz;
-    endgenerate
-
-    // write SL
-    always_ff @(posedge PCLK, negedge PRESETn) begin
-        if (!PRESETn) begin
-            ddr <= 8'd0;
-            odr <= 8'd0;
+    assign ready = psel && enable;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ddr <= '0;
+            odr <= '0;
         end else begin
-            if (PSEL & PENABLE) begin
-                if (PWRITE) begin
-                    case (PADDR[11:0])
-                        ADDR_DDR: ddr <= PWDATA[7:0];
-                        ADDR_ODR: odr <= PWDATA[7:0];
-                    endcase
-                end
-            end
+
+            if (ready && write_en && offset == DDR_ADDR) ddr <= wdata[WIDTH-1:0];
+            if (ready && write_en && offset == DATA_ADDR) odr <= wdata[WIDTH-1:0];
         end
     end
-
     always_comb begin
-        PRDATA = 32'd0;
-        case (PADDR[11:0])
-            ADDR_DDR: PRDATA = {24'd0, ddr};
-            ADDR_ODR: PRDATA = {24'd0, odr};
-        endcase
+        rdata = '0;
+        if (ready && !write_en) begin
+            case (offset)
+                DDR_ADDR:  rdata[WIDTH-1:0] = ddr;
+                DATA_ADDR: rdata[WIDTH-1:0] = odr;
+                default: ;
+            endcase
+        end
+    end
+    for (genvar pin = 0; pin < WIDTH; pin++) begin : gen_output
+        assign pins[pin] = ddr[pin] ? odr[pin] :
+                           (DRIVE_ZERO_WHEN_DISABLED ? 1'b0 : 1'bz);
     end
 endmodule
-

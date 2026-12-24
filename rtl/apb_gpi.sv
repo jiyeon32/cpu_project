@@ -1,57 +1,38 @@
-module apb_gpi (
-    input  logic        PCLK,
-    input  logic        PRESETn,
-    input  logic [31:0] PADDR,
-    input  logic [31:0] PWDATA,
-    input  logic        PWRITE,
-    input  logic        PSEL,
-    input  logic        PENABLE,
-    input  logic [ 7:0] GPI,
-    output logic        PREADY,
-    output logic [31:0] PRDATA
+`timescale 1ns/1ps
+module apb_gpi #(parameter int WIDTH = 8) (
+    input logic clk, rst_n, psel, enable, write_en,
+    input logic [11:0] offset,
+    input logic [31:0] wdata,
+    output logic ready,
+    output logic [31:0] rdata,
+    input logic [WIDTH-1:0] pins
 );
-
-    logic [7:0] ddr;
-    logic [7:0] idr;
-    logic [7:0] gpi_sync0, gpi_sync1;
-    assign PREADY = PSEL & PENABLE;
-
-    genvar i;
-    generate
-        for(i=0; i<8; i=i+1)
-            assign gpi_sync0[i] = (ddr[i]) ? GPI[i] : 1'b0;
-    endgenerate
-
-    always_ff @(posedge PCLK, negedge PRESETn) begin
-        if(!PRESETn) begin
-            idr <= 8'h00;
-            gpi_sync1 <= 8'h00;
+    localparam logic [11:0] DDR_ADDR = 12'h000, DATA_ADDR = 12'h004;
+    logic [WIDTH-1:0] ddr;
+    (* ASYNC_REG = "TRUE" *) logic [WIDTH-1:0] sync1, sync2;
+    wire [WIDTH-1:0] idr = sync2 & ddr;
+    assign ready = psel && enable;
+    always_ff @(posedge clk or negedge rst_n) begin
+        if (!rst_n) begin
+            ddr <= '0;
+            sync1 <= '0;
+            sync2 <= '0;
         end else begin
-            gpi_sync1 <= gpi_sync0;
-            idr <= gpi_sync1;
+            sync1 <= pins;
+            sync2 <= sync1;
+            if (ready && write_en && offset == DDR_ADDR) ddr <= wdata[WIDTH-1:0];
+
         end
     end
-
-    always_ff @(posedge PCLK, negedge PRESETn) begin
-        if (!PRESETn) begin
-            ddr <= 8'd0;
-        end else begin
-            if (PSEL & PENABLE) begin
-                if (PWRITE) begin
-                    case (PADDR[11:0])
-                        12'h000: ddr <= PWDATA[7:0];
-                    endcase
-                end
-            end
-        end
-    end
-
     always_comb begin
-        PRDATA = 32'd0;
-        case (PADDR[11:0])
-            12'h000: PRDATA = {24'd0, ddr};
-            12'h004: PRDATA = {24'd0, idr&ddr};
-        endcase
+        rdata = '0;
+        if (ready && !write_en) begin
+            case (offset)
+                DDR_ADDR:  rdata[WIDTH-1:0] = ddr;
+                DATA_ADDR: rdata[WIDTH-1:0] = idr;
+                default: ;
+            endcase
+        end
     end
-endmodule
 
+endmodule
