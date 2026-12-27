@@ -6,6 +6,8 @@ module rv32i_top (
     input [7:0] GPI,
     input       rx,        //from uart 
 
+    inout  [7:0] GPIO,  // [3:0]: LD8-LD11, [7:4]: SW8-SW11
+
     output [7:0] GPO,
     output       tx,
     output [7:0] fnd_font,
@@ -20,81 +22,125 @@ module rv32i_top (
 
 
   logic [31:0] instr, instr_addr;
-  logic        dwe;
   logic [ 2:0] itype;
-  logic [31:0] addr;
-  logic [31:0] wdata;
-  logic [31:0] rdata;
+  logic [31:0] daddr;
+  logic [31:0] dwdata;
+  logic [31:0] drdata;
 
   // APB BUS SIGNAL
-  logic [31:0] PADDR;  // to completer
-  logic [ 5:0] PSELx;  // to select completer
-  logic        PENABLE;  // APB enable
+  logic [31:0] PAddr;  // to completer
+  logic [ 5:0] PSel;  // to select completer
+  logic        PEnable;  // APB enable
   logic        PWRITE;  // write enable
-  logic [31:0] PWDATA;  // from CPU
-  logic [ 5:0] PREADY;  // from completer
-  logic [31:0] PRDATA0;  // from APB data ram
-  logic [31:0] PRDATA1;
-  logic [31:0] PRDATA2;
-  logic [31:0] PRDATA3;
-  logic [31:0] PRDATA4;
-  logic [31:0] PRDATA5;
+  logic [31:0] PWdata;  // from CPU
+  logic [ 2:0] ptype;  // access size, held during the transfer
+  logic [ 5:0] PReady;  // from completer
+  logic [31:0] PRData[0:5];  // 0:RAM 1:GPO 2:GPI 3:GPIO 4:FND 5:UART
 
   // from / to CPU
-  logic        wreq;  // write transfer
-  logic        rreq;  // read transfer
+  logic        wReq;  // write transfer
+  logic        rReq;  // read transfer
   logic        READY;  // to CPU
 
-  rv32i_cpu U_RV32I_CPU (.*);
+  rv32i_cpu U_RV32I_CPU (
+      .dwe(wReq),
+      .*
+  );
 
   instruction_mem U_INSTR_ROM (.*);
 
 
   apb_requester U_APB_REQ (
-      .PCLK(clk),
-      .PRESETn(rst_n),
-      // APB REQUESTER
-      .*,
-      .PSELx(PSELx),  // to select completer chip select
-      .PREADY({PREADY[5:4], 1'b0, PREADY[2:0]}),  // from completer
-      .PRDATA0(PRDATA0),
-      .PRDATA1(PRDATA1),
-      .PRDATA2(PRDATA2),
-      .PRDATA3(PRDATA3),
-      .PRDATA4(PRDATA4),
-      .PRDATA5(PRDATA5)
+      .Addr (daddr),
+      .wData(dwdata),
+      .rData(drdata),
+      .*
   );
 
   apb_data_mem #(
       .DEPTH(RAM_DEPTH)
   ) U_APB_DATA_MEM (
       .PCLK(clk),
-      .PADDR(PADDR[23:0]),
-      .PSEL(PSELx[0]),  //from register
-      .PREADY(PREADY[0]),
-      .PRDATA(PRDATA0),
+      .itype(ptype),
+      .PADDR(PAddr[23:0]),
+      .PSEL(PSel[0]),  //from register
+      .PENABLE(PEnable),
+      .PWDATA(PWdata),
+      .PREADY(PReady[0]),
+      .PRDATA(PRData[0]),
       .*
   );
 
-  apb_gpo U_APB_GPO (
+  apb_gpo #(
+      .WIDTH(8),
+      .DRIVE_ZERO_WHEN_DISABLED(1)
+  ) U_APB_GPO (
+      .psel(PSel[1]),
+      .enable(PEnable),
+      .write_en(PWRITE),
+      .offset(PAddr[11:0]),
+      .wdata(PWdata),
+      .ready(PReady[1]),
+      .rdata(PRData[1]),
+      .pins(GPO),
+      .*
+  );
+
+  apb_gpi #(
+      .WIDTH(8)
+  ) U_APB_GPI (
+      .psel(PSel[2]),
+      .enable(PEnable),
+      .write_en(PWRITE),
+      .offset(PAddr[11:0]),
+      .wdata(PWdata),
+      .ready(PReady[2]),
+      .rdata(PRData[2]),
+      .pins(GPI),
+      .*
+  );
+
+  apb_gpio #(
+      .WIDTH(8),
+      .READ_OUTPUT_PINS(0),
+      .SPLIT_IO(0)
+  ) U_APB_GPIO (
+      .psel(PSel[3]),
+      .penable(PEnable),
+      .pwrite(PWRITE),
+      .offset(PAddr[11:0]),
+      .pwdata(PWdata),
+      .pready(PReady[3]),
+      .prdata(PRData[3]),
+      .gpio(GPIO),
+      .gpio_in('0),  // used only when SPLIT_IO = 1
+      .gpio_out(),
+      .gpio_oe(),
+      .*
+  );
+
+  apb_fnd U_APB_FND (
       .PCLK(clk),
       .PRESETn(rst_n),
-      .PSEL(PSELx[1]),
-      .GPO(GPO),
-      .PREADY(PREADY[1]),
-      .PRDATA(PRDATA1),
+      .PADDR(PAddr[11:0]),
+      .PWDATA(PWdata),
+      .PENABLE(PEnable),
+      .PSEL(PSel[4]),
+      .PREADY(PReady[4]),
+      .PRDATA(PRData[4]),
       .*
   );
 
-  apb_gpi U_APB_GPI (
+  apb_uart U_APB_UART (
       .PCLK(clk),
       .PRESETn(rst_n),
-      .PSEL(PSELx[2]),
-      .GPI(GPI),
-      .PREADY(PREADY[2]),
-      .PRDATA(PRDATA2),
+      .PSEL(PSel[5]),
+      .PENABLE(PEnable),
+      .PADDR(PAddr),
+      .PWDATA(PWdata),
+      .PREADY(PReady[5]),
+      .PRDATA(PRData[5]),
       .*
   );
-
 
 endmodule

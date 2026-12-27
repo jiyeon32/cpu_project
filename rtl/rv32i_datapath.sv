@@ -285,13 +285,3 @@ module register_pc (
     end
 
 endmodule
-
-module pc_alu (
-    input  logic [31:0] in1,
-    input  logic [31:0] in2,
-    output logic [31:0] pc_result
-);
-
-    assign pc_result = in1 + in2;
-
-endmodule

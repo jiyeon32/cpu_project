@@ -11,10 +11,10 @@ package rv32i_pkg;
     OP_STYPE  = 7'b010_0011,
     OP_ILTYPE = 7'b000_0011,
     OP_ITYPE  = 7'b001_0011,
-    OP_ULTYPE = 7'b011_0111,     // LUI
-    OP_UATYPE = 7'b001_0111,     // AUIPC
-    OP_JALTYPE  = 7'b110_1111,   // JAL
-    OP_JALRTYPE = 7'b110_0111    // JALR
+    OP_LUI    = 7'b011_0111,     // LUI
+    OP_AUIPC  = 7'b001_0111,     // AUIPC
+    OP_JAL    = 7'b110_1111,   // JAL
+    OP_JALR   = 7'b110_0111    // JALR
   } opcode_e;
 
   typedef enum logic [3:0] {

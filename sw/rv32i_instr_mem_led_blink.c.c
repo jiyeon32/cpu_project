@@ -44,6 +44,7 @@ int GPO_init (GPO_typedef *gpo, unsigned control);
 void GPI_init (GPI_typedef *gpi, unsigned control);  
 void GPO_write(GPO_typedef *gpo, unsigned wdata); 
 unsigned int GPI_read(GPI_typedef *gpi);
+void app_led_blink(unsigned int blink_time);
 int sys_init(void);
 
 int main(void){
@@ -73,11 +74,13 @@ int main(void){
         GPO_write(GPOA, 0x00);
 
     while(1){
-        read_sw = GPI_read(GPIB);
-        GPO_write(GPOA, read_sw);
-        delay_ms(500);
-        GPO_write(GPOA, 0x00);
-        delay_ms(500);
+        app_led_blink(500);
+
+//        read_sw = GPI_read(GPIB);
+//        GPO_write(GPOA, read_sw);
+//        delay_ms(500);
+//        GPO_write(GPOA, 0x00);
+//        delay_ms(500);
 
         //led blink
         // to read sw [7:0]
@@ -91,6 +94,9 @@ int main(void){
     return 0;
 }
 
+/////////////////////////////////
+//application layer
+/////////////////////////////////
 void delay_ms(int ms){
     //no op, 100Mhz, CPI = 4
     int temp = 0;
@@ -98,6 +104,33 @@ void delay_ms(int ms){
         for(__IO int j=0; j<5000; j++);
     }
 }
+
+//blink_time : msec 
+void app_led_blink(unsigned int blink_time){
+    // to read from sw[7:0]
+    unsigned int read_sw=0;
+
+    read_sw=GPI_read(GPIB);
+    
+    //to write from led[7:0]
+    GPO_write(GPOA, read_sw);
+    delay_ms(blink_time);
+    GPO_write(GPOA, 0x00);
+    delay_ms(blink_time);
+}
+////////////////////////////////////////
+//Hardware abstract layer
+////////////////////////////////////////
+
+// IO, periphral system init function
+int sys_init(void){
+    int ret = GPO_init(GPOA, 0xff);
+    if(ret != SYS_OK)
+        return ret;
+    GPI_init(GPIB, 0xff);
+        return SYS_OK;
+}
+
 
 // int GPO_init (GPO_typedef *gpo, unsigned control){
 //     int ret = false;
@@ -107,6 +140,9 @@ void delay_ms(int ms){
 //     gpo -> DDR = control;
 //         return SYS_OK;
 // }
+
+
+
 
 int GPO_init(GPO_typedef *gpo, unsigned control){
     gpo -> DDR = control;
@@ -120,14 +156,7 @@ void GPI_init (GPI_typedef *gpi, unsigned control){
     gpi -> DDR = control;
 }
 
-// IO, periphral system init function
-int sys_init(void){
-    int ret = GPO_init(GPOA, 0xff);
-    if(ret != SYS_OK)
-        return ret;
-    GPI_init(GPIB, 0xff);
-        return SYS_OK;
-}
+
 
 // GPO write
 void GPO_write(GPO_typedef *gpo, unsigned wdata){
@@ -137,3 +166,6 @@ void GPO_write(GPO_typedef *gpo, unsigned wdata){
 unsigned int GPI_read(GPI_typedef *gpi){
     return gpi -> IDR;
 }
+
+//led blink function(HAL방식)
+//delay argument(blink 기능)
