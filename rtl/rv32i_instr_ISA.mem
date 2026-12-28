@@ -1,0 +1,203 @@
+fff00293  // 000: addi t0, zero, -1
+00100313  // 004: addi t1, zero, 1
+00100f13  // 008: addi t5, zero, 1
+00629463  // 00c: bne t0, t1, 8
+2f40006f  // 010: j 0x2f4
+2e529863  // 014: bne t0, t0, 0x2f0
+00200f13  // 018: addi t5, zero, 2
+00528463  // 01c: beq t0, t0, 8
+2e40006f  // 020: j 0x2e4
+2e628063  // 024: beq t0, t1, 0x2e0
+00300f13  // 028: addi t5, zero, 3
+0062c463  // 02c: blt t0, t1, 8
+2d40006f  // 030: j 0x2d4
+2c534863  // 034: blt t1, t0, 0x2d0
+00400f13  // 038: addi t5, zero, 4
+00535463  // 03c: bge t1, t0, 8
+2c40006f  // 040: j 0x2c4
+2c62d063  // 044: bge t0, t1, 0x2c0
+00500f13  // 048: addi t5, zero, 5
+00536463  // 04c: bltu t1, t0, 8
+2b40006f  // 050: j 0x2b4
+2a62e863  // 054: bltu t0, t1, 0x2b0
+00600f13  // 058: addi t5, zero, 6
+0062f463  // 05c: bgeu t0, t1, 8
+2a40006f  // 060: j 0x2a4
+2a537063  // 064: bgeu t1, t0, 0x2a0
+00700f13  // 068: addi t5, zero, 7
+123453b7  // 06c: lui t2, 0x12345
+12345eb7  // 070: lui t4, 0x12345
+29d39863  // 074: bne t2, t4, 0x290
+00800f13  // 078: addi t5, zero, 8
+008003ef  // 07c: jal t2, 8
+2840006f  // 080: j 0x284
+08000e13  // 084: addi t3, zero, 0x80
+27c39e63  // 088: bne t2, t3, 0x27c
+00900f13  // 08c: addi t5, zero, 9
+00400e6f  // 090: jal t3, 4
+00001397  // 094: auipc t2, 1
+41c383b3  // 098: sub t2, t2, t3
+00001eb7  // 09c: lui t4, 1
+27d39263  // 0a0: bne t2, t4, 0x264
+00a00f13  // 0a4: addi t5, zero, 0xa
+0b400e13  // 0a8: addi t3, zero, 0xb4
+000e03e7  // 0ac: jalr t2, t3, 0
+2540006f  // 0b0: j 0x254
+0b000e13  // 0b4: addi t3, zero, 0xb0
+25c39663  // 0b8: bne t2, t3, 0x24c
+800002b7  // 0bc: lui t0, 0x80000
+00528293  // 0c0: addi t0, t0, 5
+00b00f13  // 0c4: addi t5, zero, 0xb
+ffa28393  // 0c8: addi t2, t0, -6
+80000eb7  // 0cc: lui t4, 0x80000
+fffe8e93  // 0d0: addi t4, t4, -1
+23d39863  // 0d4: bne t2, t4, 0x230
+00c00f13  // 0d8: addi t5, zero, 0xc
+0012a393  // 0dc: slti t2, t0, 1
+00100e93  // 0e0: addi t4, zero, 1
+23d39063  // 0e4: bne t2, t4, 0x220
+00d00f13  // 0e8: addi t5, zero, 0xd
+0012b393  // 0ec: seqz t2, t0
+00000e93  // 0f0: mv t4, zero
+21d39863  // 0f4: bne t2, t4, 0x210
+00500393  // 0f8: addi t2, zero, 5
+fff3b393  // 0fc: sltiu t2, t2, -1
+00100e93  // 100: addi t4, zero, 1
+21d39063  // 104: bne t2, t4, 0x200
+00e00f13  // 108: addi t5, zero, 0xe
+fff2c393  // 10c: not t2, t0
+80000eb7  // 110: lui t4, 0x80000
+ffae8e93  // 114: addi t4, t4, -6
+1fd39663  // 118: bne t2, t4, 0x1ec
+00f00f13  // 11c: addi t5, zero, 0xf
+0f02e393  // 120: ori t2, t0, 0xf0
+80000eb7  // 124: lui t4, 0x80000
+0f5e8e93  // 128: addi t4, t4, 0xf5
+1dd39c63  // 12c: bne t2, t4, 0x1d8
+01000f13  // 130: addi t5, zero, 0x10
+00c2f393  // 134: andi t2, t0, 0xc
+00400e93  // 138: addi t4, zero, 4
+1dd39463  // 13c: bne t2, t4, 0x1c8
+01100f13  // 140: addi t5, zero, 0x11
+00429393  // 144: slli t2, t0, 4
+05000e93  // 148: addi t4, zero, 0x50
+1bd39c63  // 14c: bne t2, t4, 0x1b8
+01200f13  // 150: addi t5, zero, 0x12
+0012d393  // 154: srli t2, t0, 1
+40000eb7  // 158: lui t4, 0x40000
+002e8e93  // 15c: addi t4, t4, 2
+1bd39263  // 160: bne t2, t4, 0x1a4
+01300f13  // 164: addi t5, zero, 0x13
+4012d393  // 168: srai t2, t0, 1
+c0000eb7  // 16c: lui t4, 0xc0000
+002e8e93  // 170: addi t4, t4, 2
+19d39863  // 174: bne t2, t4, 0x190
+02100313  // 178: addi t1, zero, 0x21
+01400f13  // 17c: addi t5, zero, 0x14
+006283b3  // 180: add t2, t0, t1
+80000eb7  // 184: lui t4, 0x80000
+026e8e93  // 188: addi t4, t4, 0x26
+17d39c63  // 18c: bne t2, t4, 0x178
+01500f13  // 190: addi t5, zero, 0x15
+406283b3  // 194: sub t2, t0, t1
+80000eb7  // 198: lui t4, 0x80000
+fe4e8e93  // 19c: addi t4, t4, -0x1c
+17d39263  // 1a0: bne t2, t4, 0x164
+01600f13  // 1a4: addi t5, zero, 0x16
+006293b3  // 1a8: sll t2, t0, t1
+00a00e93  // 1ac: addi t4, zero, 0xa
+15d39a63  // 1b0: bne t2, t4, 0x154
+01700f13  // 1b4: addi t5, zero, 0x17
+0062a3b3  // 1b8: slt t2, t0, t1
+00100e93  // 1bc: addi t4, zero, 1
+15d39263  // 1c0: bne t2, t4, 0x144
+01800f13  // 1c4: addi t5, zero, 0x18
+0062b3b3  // 1c8: sltu t2, t0, t1
+00000e93  // 1cc: mv t4, zero
+13d39a63  // 1d0: bne t2, t4, 0x134
+01900f13  // 1d4: addi t5, zero, 0x19
+0062c3b3  // 1d8: xor t2, t0, t1
+80000eb7  // 1dc: lui t4, 0x80000
+024e8e93  // 1e0: addi t4, t4, 0x24
+13d39063  // 1e4: bne t2, t4, 0x120
+01a00f13  // 1e8: addi t5, zero, 0x1a
+0062d3b3  // 1ec: srl t2, t0, t1
+40000eb7  // 1f0: lui t4, 0x40000
+002e8e93  // 1f4: addi t4, t4, 2
+11d39663  // 1f8: bne t2, t4, 0x10c
+01b00f13  // 1fc: addi t5, zero, 0x1b
+4062d3b3  // 200: sra t2, t0, t1
+c0000eb7  // 204: lui t4, 0xc0000
+002e8e93  // 208: addi t4, t4, 2
+0fd39c63  // 20c: bne t2, t4, 0xf8
+01c00f13  // 210: addi t5, zero, 0x1c
+0062e3b3  // 214: or t2, t0, t1
+80000eb7  // 218: lui t4, 0x80000
+025e8e93  // 21c: addi t4, t4, 0x25
+0fd39263  // 220: bne t2, t4, 0xe4
+01d00f13  // 224: addi t5, zero, 0x1d
+0062f3b3  // 228: and t2, t0, t1
+00100e93  // 22c: addi t4, zero, 1
+0dd39a63  // 230: bne t2, t4, 0xd4
+10000437  // 234: lui s0, 0x10000
+8899b2b7  // 238: lui t0, 0x8899b
+abb28293  // 23c: addi t0, t0, -0x545
+01e00f13  // 240: addi t5, zero, 0x1e
+00542023  // 244: sw t0, 0(s0)
+00042383  // 248: lw t2, 0(s0)
+0a539c63  // 24c: bne t2, t0, 0xb8
+01f00f13  // 250: addi t5, zero, 0x1f
+00840e13  // 254: addi t3, s0, 8
+ff8e2383  // 258: lw t2, -8(t3)
+0a539463  // 25c: bne t2, t0, 0xa8
+02000f13  // 260: addi t5, zero, 0x20
+00140383  // 264: lb t2, 1(s0)
+faa00e93  // 268: addi t4, zero, -0x56
+09d39c63  // 26c: bne t2, t4, 0x98
+02100f13  // 270: addi t5, zero, 0x21
+00144383  // 274: lbu t2, 1(s0)
+0aa00e93  // 278: addi t4, zero, 0xaa
+09d39463  // 27c: bne t2, t4, 0x88
+02200f13  // 280: addi t5, zero, 0x22
+00241383  // 284: lh t2, 2(s0)
+ffff9eb7  // 288: lui t4, 0xffff9
+899e8e93  // 28c: addi t4, t4, -0x767
+07d39a63  // 290: bne t2, t4, 0x74
+02300f13  // 294: addi t5, zero, 0x23
+00245383  // 298: lhu t2, 2(s0)
+00009eb7  // 29c: lui t4, 9
+899e8e93  // 2a0: addi t4, t4, -0x767
+07d39063  // 2a4: bne t2, t4, 0x60
+12345337  // 2a8: lui t1, 0x12345
+67730313  // 2ac: addi t1, t1, 0x677
+02400f13  // 2b0: addi t5, zero, 0x24
+006400a3  // 2b4: sb t1, 1(s0)
+00042383  // 2b8: lw t2, 0(s0)
+88997eb7  // 2bc: lui t4, 0x88997
+7bbe8e93  // 2c0: addi t4, t4, 0x7bb
+05d39063  // 2c4: bne t2, t4, 0x40
+02500f13  // 2c8: addi t5, zero, 0x25
+00641123  // 2cc: sh t1, 2(s0)
+00042383  // 2d0: lw t2, 0(s0)
+56777eb7  // 2d4: lui t4, 0x56777
+7bbe8e93  // 2d8: addi t4, t4, 0x7bb
+03d39463  // 2dc: bne t2, t4, 0x28
+02600f13  // 2e0: addi t5, zero, 0x26
+00500013  // 2e4: addi zero, zero, 5
+00801463  // 2e8: bne zero, s0, 8
+0180006f  // 2ec: j 0x18
+00000e93  // 2f0: mv t4, zero
+01d01863  // 2f4: bne zero, t4, 0x10
+02500f13  // 2f8: addi t5, zero, 0x25
+0ff00f93  // 2fc: addi t6, zero, 0xff
+0080006f  // 300: j 8
+000f0f93  // 304: mv t6, t5
+200004b7  // 308: lui s1, 0x20000
+0ff00513  // 30c: addi a0, zero, 0xff
+00a4a023  // 310: sw a0, 0(s1)
+01f4a223  // 314: sw t6, 4(s1)
+200034b7  // 318: lui s1, 0x20003
+00100513  // 31c: addi a0, zero, 1
+00a4a023  // 320: sw a0, 0(s1)
+01e4a223  // 324: sw t5, 4(s1)
+0000006f  // 328: j 0

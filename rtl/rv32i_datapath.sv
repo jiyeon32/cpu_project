@@ -115,7 +115,8 @@ module rv32i_datapath (
         .rst    (rst),
         .b_taken(b_taken),
         .branch (branch),
-        .imm_ext(dec_imm),
+        .imm_ext(imm_ext),
+        .decode_en(decode_en),
         .execute_en(execute_en),
         .pc_en(pc_en),
         .jal(jal), .jalr(jalr), .alu_result(alu_result),
@@ -230,6 +231,7 @@ endmodule
 
 module program_counter (
     input  logic        execute_en,
+    input  logic        decode_en,
     input  logic        pc_en,
     input  logic        clk,
     input  logic        rst,
@@ -246,10 +248,19 @@ module program_counter (
     logic [31:0] pc_next, exe_pc_next, current_pc;
     // Present the pending PC to ROM before the FETCH edge captures IR.
     assign pc = pc_en ? exe_pc_next : current_pc;
-    assign pc_plus_4 = current_pc + 32'd4;
-    assign pc_plus_imm = current_pc + imm_ext;
     assign pc_next = jalr ? {alu_result[31:1], 1'b0} :
                      (jal || (branch && b_taken)) ? pc_plus_imm : pc_plus_4;
+
+    always_ff @(posedge clk or posedge rst) begin
+        if (rst) begin
+            pc_plus_4   <= 32'd0;
+            pc_plus_imm <= 32'd0;
+        end else if (decode_en) begin
+            pc_plus_4   <= current_pc + 32'd4;
+            pc_plus_imm <= current_pc + imm_ext;
+        end
+    end
+
 
     always_ff @(posedge clk or posedge rst) begin
         if (rst)
